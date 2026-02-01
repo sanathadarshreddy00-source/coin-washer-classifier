@@ -1,16 +1,12 @@
 # ===== DATASETS & IMAGES =====
 # Exclude large image datasets
-*.jpg
-*.jpeg
-*.png
-*.bmp
-*.tif
-*.tiff
-Coins_*.jpg
-Washers_*.jpg
-Coin_Washer_*.jpg
 test_images/
-sample_images/
+large_dataset/
+
+# But allow sample images for documentation
+!samples/
+!results/
+!demo_*.*
 
 # ===== MATLAB =====
 # MATLAB temporary files
