@@ -114,11 +114,41 @@ Output: Labeled Image with Detections
 
 ## 📈 Example Results
 
-**Input:** Mixed coins and washers on flat surface  
-**Output:** 
-- Yellow overlay = Detected coins
-- Blue circles = Detected washers
-- Detection count displayed on image
+### Sample Test Images
+
+You can test the classifier with these sample images from the `samples/` folder:
+
+| Coins Only | Mixed Coins & Washers | Washers Only |
+|------------|----------------------|--------------|
+| ![Coins Sample](samples/Coins_3.jpg) | ![Mixed Sample](samples/Coin_Washer_2.jpg) | ![Washers Sample](samples/Washers_1.jpg) |
+
+### Detection Results
+
+Below are the classification results showing the two-stage detection pipeline in action:
+
+![Result 1](results/Coins.jpeg)
+*Example 1: Coin detection with yellow overlays showing FFT-based classification*
+
+![Result 2](results/coins_washers.jpeg)
+*Example 2: Mixed scene - Yellow overlays mark coins, blue circles identify washers with detected holes*
+
+<details>
+<summary>📷 More Results (click to expand)</summary>
+
+![Result 3](results/coins_washer2.jpeg)
+*Example 3: Dense scene demonstrating robust detection and nested circle removal*
+
+**Key Features Demonstrated:**
+- ✅ Accurate geometric washer detection via inner hole identification
+- ✅ FFT texture analysis successfully distinguishes coins
+- ✅ Nested circle removal prevents duplicate detections
+- ✅ CLAHE preprocessing handles varying lighting conditions
+
+</details>
+
+**Legend:**
+- 🟡 **Yellow filled overlay** = Detected coins (Stage 2: FFT texture analysis)
+- 🔵 **Blue circle outline** = Detected washers (Stage 1: Geometric hole detection)
 
 ## ⚙️ Configuration
 
