@@ -16,9 +16,9 @@ close all; clear; clc;
 %% Step 1: Load and Preprocess
 fprintf('=== COIN & WASHER CLASSIFICATION ===\n\n');
 
-%imgPath = 'Coins_4.jpg';
+imgPath = 'Coins_2.jpg';
 %imgPath = 'Washers_3.jpg';
-imgPath = 'Coin_Washer_5.jpg';
+%imgPath = 'Coin_Washer_4.jpg';
 I_original = imread(imgPath);
 I_original = imresize(I_original, 0.5);
 fprintf('Loaded: %s\n', imgPath);
@@ -205,7 +205,7 @@ for i = 1:length(coinIndices)
     fill(x, y, [1 0.8 0], ...
         'FaceAlpha', 0.3, ...
         'EdgeColor', [1 0.7 0.2], ...
-        'LineWidth', 2);
+        'LineWidth', 2.5);
 end
 
 % Draw washers (Blue outer circle)

@@ -1,66 +1,58 @@
-# ===== DATASETS & IMAGES =====
-# Exclude large image datasets
+# ===== C++ / CMAKE / VISUAL STUDIO / VCPKG =====
+/build/
+/out/
+.vs/
+vcpkg_installed/
+CMakeUserPresets.json
+*.exe
+*.dll
+*.pdb
+*.obj
+*.lib
+*.exp
+*.ilk
+
+# ===== DATASETS & OUTPUTS =====
+# Keep data/samples/ and legacy/matlab/results/ tracked; ignore local raw dataset and generated runs
+/data/raw/
+/results/
+/output/
 test_images/
 large_dataset/
-
-# But allow sample images for documentation
-!samples/
-!results/
-!demo_*.*
+model_checkpoints/
 
 # ===== MATLAB =====
-# MATLAB temporary files
 *.asv
 *.autosave
 *.m~
+*.mat
 slprj/
 *.mex*
 codegen/
 
 # ===== PYTHON =====
-# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-
-# Virtual environments
 .venv/
 venv/
 env/
 ENV/
-
-# Jupyter Notebook
 .ipynb_checkpoints/
 *.ipynb
 
-# ===== SYSTEM FILES =====
-# Windows
+# ===== SYSTEM & IDE =====
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
-
-# macOS
 .DS_Store
 .AppleDouble
 .LSOverride
-
-# Linux
 *~
 .directory
-
-# ===== IDE =====
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# ===== PROJECT SPECIFIC =====
-# Outputs
-results/
-output/
-*.mat
-model_checkpoints/
-
-# Logs
 *.log
