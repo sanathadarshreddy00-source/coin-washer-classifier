@@ -1,0 +1,14 @@
+image,scene_id,split
+Coins_1.jpg,scene_A,dev
+Coins_2.jpg,scene_A,dev
+Coins_3.jpg,scene_B,test
+Coins_4.jpg,scene_B,test
+Washers_1.jpg,scene_C,dev
+Washers_2.jpg,scene_C,dev
+Washers_3.jpg,scene_D,test
+Coin_Washer_1.jpg,scene_E,dev
+Coin_Washer_2.jpg,scene_E,dev
+Coin_Washer_3.jpg,scene_F,test
+Coin_Washer_4.jpg,scene_F,test
+Coin_Washer_5.jpg,scene_G,dev
+Coin_Washer_6.jpg,scene_G,dev

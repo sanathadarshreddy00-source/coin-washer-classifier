@@ -10,6 +10,7 @@ find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs highgui)
 
 add_library(coin_washer_lib STATIC
     src/config.cpp
+    src/evaluation.cpp
     src/metrics.cpp
     src/pipeline.cpp
     src/visualization.cpp
@@ -59,6 +60,40 @@ target_compile_options(coin_washer_cli
 
 coin_washer_copy_runtime_dlls(coin_washer_cli)
 
+add_executable(coin_washer_label_cli
+    apps/label_cli.cpp
+)
+
+target_link_libraries(coin_washer_label_cli
+    PRIVATE
+        coin_washer_lib
+)
+
+target_compile_options(coin_washer_label_cli
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+)
+
+coin_washer_copy_runtime_dlls(coin_washer_label_cli)
+
+add_executable(coin_washer_eval_cli
+    apps/eval_cli.cpp
+)
+
+target_link_libraries(coin_washer_eval_cli
+    PRIVATE
+        coin_washer_lib
+)
+
+target_compile_options(coin_washer_eval_cli
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+)
+
+coin_washer_copy_runtime_dlls(coin_washer_eval_cli)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(coin_washer_tests
@@ -84,4 +119,28 @@ if(BUILD_TESTING)
     coin_washer_copy_runtime_dlls(coin_washer_tests)
 
     add_test(NAME coin_washer_tests COMMAND coin_washer_tests)
+
+    add_executable(coin_washer_eval_tests
+        tests/test_evaluation.cpp
+    )
+
+    target_link_libraries(coin_washer_eval_tests
+        PRIVATE
+            coin_washer_lib
+    )
+
+    target_compile_definitions(coin_washer_eval_tests
+        PRIVATE
+            COIN_WASHER_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+
+    target_compile_options(coin_washer_eval_tests
+        PRIVATE
+            $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
+            $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+    )
+
+    coin_washer_copy_runtime_dlls(coin_washer_eval_tests)
+
+    add_test(NAME coin_washer_eval_tests COMMAND coin_washer_eval_tests)
 endif()
