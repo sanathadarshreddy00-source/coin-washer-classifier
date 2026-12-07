@@ -1,0 +1,87 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(coin_washer_classifier VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs highgui)
+
+add_library(coin_washer_lib STATIC
+    src/config.cpp
+    src/metrics.cpp
+    src/pipeline.cpp
+    src/visualization.cpp
+)
+
+target_include_directories(coin_washer_lib
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+
+target_link_libraries(coin_washer_lib
+    PUBLIC
+        ${OpenCV_LIBS}
+)
+
+target_compile_options(coin_washer_lib
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+)
+
+function(coin_washer_copy_runtime_dlls target_name)
+    if(WIN32)
+        add_custom_command(TARGET ${target_name} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_RUNTIME_DLLS:${target_name}>
+                $<TARGET_FILE_DIR:${target_name}>
+            COMMAND_EXPAND_LISTS
+        )
+    endif()
+endfunction()
+
+add_executable(coin_washer_cli
+    apps/detect_cli.cpp
+)
+
+target_link_libraries(coin_washer_cli
+    PRIVATE
+        coin_washer_lib
+)
+
+target_compile_options(coin_washer_cli
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+)
+
+coin_washer_copy_runtime_dlls(coin_washer_cli)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(coin_washer_tests
+        tests/test_smoke.cpp
+    )
+
+    target_link_libraries(coin_washer_tests
+        PRIVATE
+            coin_washer_lib
+    )
+
+    target_compile_definitions(coin_washer_tests
+        PRIVATE
+            COIN_WASHER_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+
+    target_compile_options(coin_washer_tests
+        PRIVATE
+            $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
+            $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+    )
+
+    coin_washer_copy_runtime_dlls(coin_washer_tests)
+
+    add_test(NAME coin_washer_tests COMMAND coin_washer_tests)
+endif()

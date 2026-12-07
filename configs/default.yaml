@@ -1,0 +1,8 @@
+%YAML:1.0
+---
+# Preprocessing scale factor applied to input images before detection (e.g., 0.5 halves 4080x3060 to 2040x1530).
+resize_scale: 0.5
+# CLAHE contrast clip limit (OpenCV cv::createCLAHE clipLimit parameter).
+clahe_clip_limit: 2.0
+# CLAHE tile grid dimension N (creates an N x N grid of histogram tiles).
+clahe_tile_grid_size: 8

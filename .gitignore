@@ -1,6 +1,7 @@
 # ===== C++ / CMAKE / VISUAL STUDIO / VCPKG =====
 /build/
 /out/
+/third_party/
 .vs/
 vcpkg_installed/
 CMakeUserPresets.json
