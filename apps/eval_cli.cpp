@@ -22,7 +22,8 @@ namespace {
 void print_usage(const char* exe_name) {
     std::cout << "Usage: " << exe_name
               << " --images <dir> --annotations <csv> [--splits <csv>] [--split <all|dev|test>]"
-              << " [--config <yaml>] [--iou-thresh <0.5>] [--report <md_path>] [--vis-dir <dir>]\n";
+              << " [--config <yaml>] [--iou-thresh <0.5>] [--report <md_path>] [--vis-dir <dir>]"
+              << " [--vis-max-dim <0>]\n";
 }
 
 cv::Mat draw_gt_overlay(const cv::Mat& vis_image,
@@ -49,6 +50,7 @@ int main(int argc, char** argv) {
     double iou_threshold = 0.5;
     std::filesystem::path report_path;
     std::filesystem::path vis_dir;
+    int vis_max_dim = 0;
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -71,6 +73,8 @@ int main(int argc, char** argv) {
             report_path = argv[++i];
         } else if (arg == "--vis-dir" && i + 1 < argc) {
             vis_dir = argv[++i];
+        } else if (arg == "--vis-max-dim" && i + 1 < argc) {
+            vis_max_dim = std::stoi(argv[++i]);
         } else {
             std::cerr << "Unknown or incomplete argument: " << arg << "\n";
             print_usage(argv[0]);
@@ -152,7 +156,17 @@ int main(int argc, char** argv) {
 
             if (!vis_dir.empty()) {
                 const cv::Mat pred_vis = coin_washer::draw_detections(img, result);
-                const cv::Mat combined = draw_gt_overlay(pred_vis, gt);
+                cv::Mat combined = draw_gt_overlay(pred_vis, gt);
+                if (vis_max_dim > 0) {
+                    const int max_side = std::max(combined.rows, combined.cols);
+                    if (max_side > vis_max_dim) {
+                        const double scale = static_cast<double>(vis_max_dim) /
+                                             static_cast<double>(max_side);
+                        cv::Mat resized;
+                        cv::resize(combined, resized, cv::Size(), scale, scale, cv::INTER_AREA);
+                        combined = resized;
+                    }
+                }
                 const std::filesystem::path out_path = vis_dir / name;
                 if (!cv::imwrite(out_path.string(), combined)) {
                     throw std::runtime_error("Failed to write visualization: " + out_path.string());

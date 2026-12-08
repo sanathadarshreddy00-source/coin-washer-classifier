@@ -115,6 +115,23 @@ target_compile_options(coin_washer_train_svm_cli
 
 coin_washer_copy_runtime_dlls(coin_washer_train_svm_cli)
 
+add_executable(coin_washer_stress_cli
+    apps/stress_cli.cpp
+)
+
+target_link_libraries(coin_washer_stress_cli
+    PRIVATE
+        coin_washer_lib
+)
+
+target_compile_options(coin_washer_stress_cli
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+)
+
+coin_washer_copy_runtime_dlls(coin_washer_stress_cli)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(coin_washer_tests
