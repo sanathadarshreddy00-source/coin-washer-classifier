@@ -38,6 +38,8 @@ struct Detection {
     Circle circle;
     ObjectClass label = ObjectClass::Unknown;
     float confidence = 0.0f;
+    float hole_radius_ratio = 0.0f;
+    float fft_high_low_ratio = 0.0f;
 };
 
 /// Output of running the detection and classification pipeline on one image.

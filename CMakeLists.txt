@@ -9,8 +9,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs highgui)
 
 add_library(coin_washer_lib STATIC
+    src/circle_fit.cpp
     src/config.cpp
+    src/detector.cpp
     src/evaluation.cpp
+    src/features.cpp
     src/metrics.cpp
     src/pipeline.cpp
     src/visualization.cpp
@@ -143,4 +146,23 @@ if(BUILD_TESTING)
     coin_washer_copy_runtime_dlls(coin_washer_eval_tests)
 
     add_test(NAME coin_washer_eval_tests COMMAND coin_washer_eval_tests)
+
+    add_executable(coin_washer_component_tests
+        tests/test_pipeline_components.cpp
+    )
+
+    target_link_libraries(coin_washer_component_tests
+        PRIVATE
+            coin_washer_lib
+    )
+
+    target_compile_options(coin_washer_component_tests
+        PRIVATE
+            $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
+            $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+    )
+
+    coin_washer_copy_runtime_dlls(coin_washer_component_tests)
+
+    add_test(NAME coin_washer_component_tests COMMAND coin_washer_component_tests)
 endif()

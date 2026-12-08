@@ -1,8 +1,54 @@
 %YAML:1.0
 ---
-# Preprocessing scale factor applied to input images before detection (e.g., 0.5 halves 4080x3060 to 2040x1530).
+# Pipeline implementation selector
+pipeline_mode: "hybrid_fft"
+
+# Preprocessing scale factor applied to input images before detection (0.5 halves 3060x4080 to 1530x2040).
 resize_scale: 0.5
-# CLAHE contrast clip limit (OpenCV cv::createCLAHE clipLimit parameter).
+# CLAHE contrast clip limit and tile grid (used for contrast-normalized branches when needed).
 clahe_clip_limit: 2.0
-# CLAHE tile grid dimension N (creates an N x N grid of histogram tiles).
 clahe_tile_grid_size: 8
+
+# Scale-relative outer radius bounds as fractions of min(image_width, image_height).
+min_radius_ratio: 0.020
+max_radius_ratio: 0.110
+
+# Local-annulus Lab foreground threshold.
+bg_delta_e_thresh: 12.0
+
+# Multi-pass HoughCircles (HOUGH_GRADIENT_ALT) proposal parameters.
+hough_dp: 1.5
+hough_canny_high: 150.0
+hough_circularity: 0.72
+
+# Radial rim sampling, RANSAC circle refinement, and local body foreground check.
+rim_num_rays: 72
+rim_search_inner_ratio: 0.78
+rim_search_outer_ratio: 1.18
+rim_peak_rel_thresh: 0.45
+rim_min_grad: 7.0
+ransac_inlier_thresh_px: 3.0
+ransac_max_iterations: 250
+ransac_seed: 42
+ransac_min_inlier_ratio: 0.45
+body_min_fg_fraction: 0.40
+
+# Stage 1: Radial-gradient inner-ring RANSAC + local-background CIE Lab washer hole criteria.
+hole_outer_annulus_inner: 1.15
+hole_outer_annulus_outer: 1.45
+hole_max_chroma_diff: 12.0
+hole_max_l_darker: 85.0
+hole_max_l_brighter: 25.0
+hole_min_radius_ratio: 0.16
+hole_max_radius_ratio: 0.65
+hole_max_center_offset: 0.15
+hole_max_interior_grad: 14.0
+hole_min_rim_grad: 6.0
+hole_min_inlier_fraction: 0.45
+
+# Stage 2: Mean-subtracted radial Hann-windowed 2D FFT texture analysis.
+coin_roi_ratio: 0.75
+fft_dc_cutoff: 0.08
+fft_low_cutoff: 0.30
+fft_high_cutoff: 0.35
+fft_high_low_threshold: 0.08

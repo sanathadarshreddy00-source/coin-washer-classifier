@@ -45,7 +45,10 @@ void test_config_yaml_round_trip() {
 
     const std::filesystem::path temp_cfg =
         std::filesystem::temp_directory_path() / "coin_washer_test_config.yaml";
-    coin_washer::PipelineConfig custom{0.25, 3.5, 12};
+    coin_washer::PipelineConfig custom;
+    custom.resize_scale = 0.25;
+    custom.clahe_clip_limit = 3.5;
+    custom.clahe_tile_grid_size = 12;
     custom.save_yaml(temp_cfg);
     const auto reloaded = coin_washer::PipelineConfig::load_yaml(temp_cfg);
     std::filesystem::remove(temp_cfg);

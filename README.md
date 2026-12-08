@@ -9,9 +9,9 @@ Rebuilding an earlier MATLAB Digital Signal Processing project into a structured
 - `data/ground_truth/` — Scene-grouped `dev`/`test` split manifest (`splits.csv`) and ground-truth annotations.
 - `data/samples/` — Sample test images tracked in Git (`Coins_3.jpg`, `Coin_Washer_2.jpg`, `Washers_1.jpg`).
 - `data/raw/` — Full local dataset (13 `4080x3060` images, gitignored).
-- `include/coin_washer/` — Public library headers (`types.hpp`, `config.hpp`, `pipeline.hpp`, `visualization.hpp`, `metrics.hpp`, `evaluation.hpp`).
+- `include/coin_washer/` — Public library headers (`types.hpp`, `config.hpp`, `circle_fit.hpp`, `detector.hpp`, `features.hpp`, `pipeline.hpp`, `visualization.hpp`, `metrics.hpp`, `evaluation.hpp`).
 - `src/` — Core library implementation (`coin_washer_lib`).
-- `tests/` — Unit and smoke tests (`coin_washer_tests`, `coin_washer_eval_tests`).
+- `tests/` — Unit and smoke tests (`coin_washer_tests`, `coin_washer_eval_tests`, `coin_washer_component_tests`).
 - `legacy/matlab/` — Archived MATLAB prototype scripts, original README, and baseline output screenshots (`legacy/matlab/results/`).
 
 ## Build & Test
@@ -51,4 +51,5 @@ Optional `--output <path>` on `coin_washer_cli` and `--report <md>` / `--vis-dir
 - **Step 1 (Complete):** Repository structure cleaned up, Git history hoisted to the root, raw dataset deduplicated, and MATLAB baseline archived under `legacy/matlab/`.
 - **Step 2 (Complete):** C++17 CMake project scaffolded with OpenCV 4.11.0, YAML config support, analytical circle-IoU metric, visualization utility, CLI skeleton, and CTest smoke tests.
 - **Step 3 (Complete):** Scene-grouped `dev`/`test` split manifest, 143 verified ground-truth annotations across all 13 images, interactive 2-click labeler (`coin_washer_label_cli`), batch evaluator (`coin_washer_eval_cli`), and evaluation unit tests.
-- **Next:** Design, implement, and benchmark the C++ detection and classification pipeline on the `dev` split, then evaluate once on the held-out `test` split.
+- **Step 4 (Complete):** Pipeline 1 (`hybrid_fft`) implemented, unit-tested, and verified on the `dev` split (`90/90` TP, `1.000` F1, `1.000` class accuracy, `0.944` mean IoU); `test` split held out.
+- **Next:** Design and implement Pipeline 2 (alternate method), then compare both pipelines on held-out `test` and perturbation stress tests.
