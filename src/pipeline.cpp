@@ -13,7 +13,7 @@ namespace coin_washer {
 
 CoinWasherPipeline::CoinWasherPipeline(PipelineConfig config)
     : config_(std::move(config)) {
-    if (config_.pipeline_mode != "hybrid_fft") {
+    if (config_.pipeline_mode != "hybrid_fft" && config_.pipeline_mode != "contour_svm") {
         throw std::invalid_argument("Unsupported pipeline_mode: " + config_.pipeline_mode);
     }
     if (config_.resize_scale <= 0.0) {
@@ -24,6 +24,9 @@ CoinWasherPipeline::CoinWasherPipeline(PipelineConfig config)
     }
     if (config_.clahe_tile_grid_size < 1) {
         throw std::invalid_argument("PipelineConfig::clahe_tile_grid_size must be >= 1.");
+    }
+    if (config_.pipeline_mode == "contour_svm") {
+        svm_classifier_ = SvmClassifier::load_yaml(config_.svm_model_path);
     }
 }
 
@@ -66,7 +69,10 @@ PipelineResult CoinWasherPipeline::run(const cv::Mat& bgr_image) const {
     cv::Sobel(blurred, gy, CV_32F, 0, 1, 3, 1.0 / 8.0);
     cv::magnitude(gx, gy, grad_mag);
 
-    const std::vector<Circle> outer_circles = detect_outer_circles(lab_work, gray_work, config_);
+    const bool use_contour_svm = (config_.pipeline_mode == "contour_svm");
+    const std::vector<Circle> outer_circles = use_contour_svm
+        ? detect_outer_circles_contour(lab_work, gray_work, config_, nullptr, &grad_mag)
+        : detect_outer_circles(lab_work, gray_work, config_);
 
     PipelineResult result;
     result.detections.reserve(outer_circles.size());
@@ -78,24 +84,32 @@ PipelineResult CoinWasherPipeline::run(const cv::Mat& bgr_image) const {
         det.circle.center.y = c_work.center.y * inv_scale;
         det.circle.radius = c_work.radius * inv_scale;
 
-        const HoleFeatures hole = analyze_washer_hole(lab_work, gray_work, grad_mag, c_work, config_);
-        det.hole_radius_ratio = static_cast<float>(hole.equiv_radius_ratio);
-
-        if (hole.has_hole) {
-            det.label = ObjectClass::Washer;
-            det.confidence = static_cast<float>(std::clamp(hole.inlier_fraction, 0.0, 1.0));
+        if (use_contour_svm) {
+            const auto feat = extract_object_features(lab_work, gray_work, grad_mag, c_work, config_);
+            const auto [label, conf] = svm_classifier_->predict(feat);
+            det.label = label;
+            det.confidence = conf;
+            det.fft_high_low_ratio = feat[8];
         } else {
-            const TextureFeatures tex = analyze_coin_texture_fft(gray_work, c_work, config_);
-            det.fft_high_low_ratio = static_cast<float>(tex.fft_high_low_ratio);
-            if (tex.fft_high_low_ratio > config_.fft_high_low_threshold) {
-                det.label = ObjectClass::Coin;
-                det.confidence = static_cast<float>(std::clamp(
-                    tex.fft_high_low_ratio / (tex.fft_high_low_ratio + config_.fft_high_low_threshold),
-                    0.0, 1.0));
+            const HoleFeatures hole = analyze_washer_hole(lab_work, gray_work, grad_mag, c_work, config_);
+            det.hole_radius_ratio = static_cast<float>(hole.equiv_radius_ratio);
+
+            if (hole.has_hole) {
+                det.label = ObjectClass::Washer;
+                det.confidence = static_cast<float>(std::clamp(hole.inlier_fraction, 0.0, 1.0));
             } else {
-                det.label = ObjectClass::Unknown;
-                det.confidence = static_cast<float>(1.0 - std::clamp(
-                    tex.fft_high_low_ratio / (config_.fft_high_low_threshold + 1e-6), 0.0, 1.0));
+                const TextureFeatures tex = analyze_coin_texture_fft(gray_work, c_work, config_);
+                det.fft_high_low_ratio = static_cast<float>(tex.fft_high_low_ratio);
+                if (tex.fft_high_low_ratio > config_.fft_high_low_threshold) {
+                    det.label = ObjectClass::Coin;
+                    det.confidence = static_cast<float>(std::clamp(
+                        tex.fft_high_low_ratio / (tex.fft_high_low_ratio + config_.fft_high_low_threshold),
+                        0.0, 1.0));
+                } else {
+                    det.label = ObjectClass::Unknown;
+                    det.confidence = static_cast<float>(1.0 - std::clamp(
+                        tex.fft_high_low_ratio / (config_.fft_high_low_threshold + 1e-6), 0.0, 1.0));
+                }
             }
         }
 

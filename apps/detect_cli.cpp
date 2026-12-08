@@ -37,7 +37,9 @@ void write_detector_debug(const cv::Mat& bgr_full,
     cv::cvtColor(bgr_work, gray_work, cv::COLOR_BGR2GRAY);
 
     coin_washer::DetectorDebug dbg;
-    const auto kept = coin_washer::detect_outer_circles(lab_work, gray_work, cfg, &dbg);
+    const auto kept = (cfg.pipeline_mode == "contour_svm")
+        ? coin_washer::detect_outer_circles_contour(lab_work, gray_work, cfg, &dbg)
+        : coin_washer::detect_outer_circles(lab_work, gray_work, cfg, &dbg);
 
     std::filesystem::create_directories(debug_dir);
     if (!dbg.fg_mask.empty()) {

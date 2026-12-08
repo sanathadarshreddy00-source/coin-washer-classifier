@@ -22,18 +22,26 @@ struct ProposalDebug {
     std::string status;
 };
 
-/// Optional intermediate outputs from detect_outer_circles for root-cause inspection.
+/// Optional intermediate outputs from outer circle detectors for root-cause inspection.
 struct DetectorDebug {
     cv::Mat fg_mask;
     int num_contours = 0;
     std::vector<ProposalDebug> proposals;
 };
 
-/// Detects outer circular boundaries of coins and washers in working-resolution images
-/// using Lab foreground proposals followed by directional radial-gradient RANSAC refinement.
+/// Pipeline 1 detector: multi-pass HOUGH_GRADIENT_ALT proposals followed by
+/// directional 3-channel CIE Lab radial-gradient RANSAC refinement.
 std::vector<Circle> detect_outer_circles(const cv::Mat& lab_work,
                                          const cv::Mat& gray_work,
                                          const PipelineConfig& cfg,
                                          DetectorDebug* debug = nullptr);
+
+/// Pipeline 2 detector: fast multi-channel CIE Lab Canny contour extraction,
+/// outer-rim RANSAC circle fitting, edge-support check, and local-annulus validation.
+std::vector<Circle> detect_outer_circles_contour(const cv::Mat& lab_work,
+                                                 const cv::Mat& gray_work,
+                                                 const PipelineConfig& cfg,
+                                                 DetectorDebug* debug = nullptr,
+                                                 const cv::Mat* precomputed_grad_mag = nullptr);
 
 }  // namespace coin_washer

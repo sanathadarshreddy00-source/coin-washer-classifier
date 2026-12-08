@@ -1,0 +1,37 @@
+%YAML:1.0
+---
+# Pipeline 2: Multi-channel CIE Lab Canny contour detector + Linear SVM classifier
+pipeline_mode: "contour_svm"
+svm_model_path: "configs/svm_model.yaml"
+
+# Preprocessing scale factor (0.5 halves 3060x4080 to 1530x2040).
+resize_scale: 0.5
+clahe_clip_limit: 2.0
+clahe_tile_grid_size: 8
+
+# Scale-relative outer radius bounds as fractions of min(image_width, image_height).
+min_radius_ratio: 0.020
+max_radius_ratio: 0.110
+
+# Multi-channel Lab Canny edge thresholds and contour-circle fit filters.
+contour_canny_l_low: 25.0
+contour_canny_l_high: 75.0
+contour_canny_ab_low: 12.0
+contour_canny_ab_high: 36.0
+contour_min_hull_fill: 0.65
+contour_min_edge_support: 0.45
+
+# RANSAC circle fitting & local-annulus body foreground validation.
+rim_num_rays: 72
+ransac_inlier_thresh_px: 3.0
+ransac_max_iterations: 150
+ransac_seed: 42
+bg_delta_e_thresh: 12.0
+body_min_fg_fraction: 0.40
+
+# Linear SVM regularization & Hann-FFT feature band parameters.
+svm_c: 1.0
+coin_roi_ratio: 0.75
+fft_dc_cutoff: 0.08
+fft_low_cutoff: 0.30
+fft_high_cutoff: 0.35

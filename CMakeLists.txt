@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs highgui)
+find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs highgui ml)
 
 add_library(coin_washer_lib STATIC
     src/circle_fit.cpp
@@ -16,6 +16,7 @@ add_library(coin_washer_lib STATIC
     src/features.cpp
     src/metrics.cpp
     src/pipeline.cpp
+    src/svm_classifier.cpp
     src/visualization.cpp
 )
 
@@ -97,6 +98,23 @@ target_compile_options(coin_washer_eval_cli
 
 coin_washer_copy_runtime_dlls(coin_washer_eval_cli)
 
+add_executable(coin_washer_train_svm_cli
+    apps/train_svm_cli.cpp
+)
+
+target_link_libraries(coin_washer_train_svm_cli
+    PRIVATE
+        coin_washer_lib
+)
+
+target_compile_options(coin_washer_train_svm_cli
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+)
+
+coin_washer_copy_runtime_dlls(coin_washer_train_svm_cli)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(coin_washer_tests
@@ -165,4 +183,23 @@ if(BUILD_TESTING)
     coin_washer_copy_runtime_dlls(coin_washer_component_tests)
 
     add_test(NAME coin_washer_component_tests COMMAND coin_washer_component_tests)
+
+    add_executable(coin_washer_contour_svm_tests
+        tests/test_contour_svm.cpp
+    )
+
+    target_link_libraries(coin_washer_contour_svm_tests
+        PRIVATE
+            coin_washer_lib
+    )
+
+    target_compile_options(coin_washer_contour_svm_tests
+        PRIVATE
+            $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
+            $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>
+    )
+
+    coin_washer_copy_runtime_dlls(coin_washer_contour_svm_tests)
+
+    add_test(NAME coin_washer_contour_svm_tests COMMAND coin_washer_contour_svm_tests)
 endif()

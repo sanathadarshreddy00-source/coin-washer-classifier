@@ -7,7 +7,7 @@ namespace coin_washer {
 
 /// Configuration parameters for the coin and washer pipeline.
 struct PipelineConfig {
-    /// Pipeline selection ("hybrid_fft").
+    /// Pipeline selection ("hybrid_fft" or "contour_svm").
     std::string pipeline_mode = "hybrid_fft";
 
     /// Uniform scale factor applied to the input image before processing (> 0).
@@ -60,6 +60,16 @@ struct PipelineConfig {
     double fft_low_cutoff = 0.30;
     double fft_high_cutoff = 0.35;
     double fft_high_low_threshold = 0.08;
+
+    /// Pipeline 2 (contour_svm): Multi-channel Lab Canny contour detector + linear SVM.
+    std::string svm_model_path = "configs/svm_model.yaml";
+    double contour_canny_l_low = 25.0;
+    double contour_canny_l_high = 75.0;
+    double contour_canny_ab_low = 12.0;
+    double contour_canny_ab_high = 36.0;
+    double contour_min_hull_fill = 0.65;
+    double contour_min_edge_support = 0.45;
+    double svm_c = 1.0;
 
     /// Loads configuration from an OpenCV YAML file; throws std::runtime_error on invalid input.
     static PipelineConfig load_yaml(const std::filesystem::path& path);

@@ -16,7 +16,7 @@ void read_optional(const cv::FileStorage& fs, const char* key, T& target) {
 }
 
 void validate_config(const PipelineConfig& cfg) {
-    if (cfg.pipeline_mode != "hybrid_fft") {
+    if (cfg.pipeline_mode != "hybrid_fft" && cfg.pipeline_mode != "contour_svm") {
         throw std::runtime_error("Invalid config: unsupported pipeline_mode '" + cfg.pipeline_mode + "'.");
     }
     if (cfg.resize_scale <= 0.0) {
@@ -70,6 +70,14 @@ void validate_config(const PipelineConfig& cfg) {
         cfg.fft_high_cutoff < cfg.fft_low_cutoff || cfg.fft_high_cutoff >= 1.0 ||
         cfg.fft_high_low_threshold < 0.0) {
         throw std::runtime_error("Invalid config: invalid FFT texture parameters.");
+    }
+    if (cfg.contour_canny_l_low <= 0.0 || cfg.contour_canny_l_high <= cfg.contour_canny_l_low ||
+        cfg.contour_canny_ab_low <= 0.0 || cfg.contour_canny_ab_high <= cfg.contour_canny_ab_low ||
+        cfg.contour_min_hull_fill <= 0.0 || cfg.contour_min_hull_fill > 1.0 ||
+        cfg.contour_min_edge_support <= 0.0 || cfg.contour_min_edge_support > 1.0 ||
+        cfg.svm_c <= 0.0 ||
+        (cfg.pipeline_mode == "contour_svm" && cfg.svm_model_path.empty())) {
+        throw std::runtime_error("Invalid config: invalid contour_svm parameters.");
     }
 }
 
@@ -128,6 +136,15 @@ PipelineConfig PipelineConfig::load_yaml(const std::filesystem::path& path) {
     read_optional(fs, "fft_high_cutoff", cfg.fft_high_cutoff);
     read_optional(fs, "fft_high_low_threshold", cfg.fft_high_low_threshold);
 
+    read_optional(fs, "svm_model_path", cfg.svm_model_path);
+    read_optional(fs, "contour_canny_l_low", cfg.contour_canny_l_low);
+    read_optional(fs, "contour_canny_l_high", cfg.contour_canny_l_high);
+    read_optional(fs, "contour_canny_ab_low", cfg.contour_canny_ab_low);
+    read_optional(fs, "contour_canny_ab_high", cfg.contour_canny_ab_high);
+    read_optional(fs, "contour_min_hull_fill", cfg.contour_min_hull_fill);
+    read_optional(fs, "contour_min_edge_support", cfg.contour_min_edge_support);
+    read_optional(fs, "svm_c", cfg.svm_c);
+
     validate_config(cfg);
     return cfg;
 }
@@ -185,6 +202,15 @@ void PipelineConfig::save_yaml(const std::filesystem::path& path) const {
     fs << "fft_low_cutoff" << fft_low_cutoff;
     fs << "fft_high_cutoff" << fft_high_cutoff;
     fs << "fft_high_low_threshold" << fft_high_low_threshold;
+
+    fs << "svm_model_path" << svm_model_path;
+    fs << "contour_canny_l_low" << contour_canny_l_low;
+    fs << "contour_canny_l_high" << contour_canny_l_high;
+    fs << "contour_canny_ab_low" << contour_canny_ab_low;
+    fs << "contour_canny_ab_high" << contour_canny_ab_high;
+    fs << "contour_min_hull_fill" << contour_min_hull_fill;
+    fs << "contour_min_edge_support" << contour_min_edge_support;
+    fs << "svm_c" << svm_c;
 }
 
 }  // namespace coin_washer
