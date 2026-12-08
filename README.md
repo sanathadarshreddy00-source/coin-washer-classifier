@@ -50,5 +50,5 @@ Optional `--output <path>` on `coin_washer_cli` and `--report <md>` / `--vis-dir
 
 - **Step 1 (Complete):** Repository structure cleaned up, Git history hoisted to the root, raw dataset deduplicated, and MATLAB baseline archived under `legacy/matlab/`.
 - **Step 2 (Complete):** C++17 CMake project scaffolded with OpenCV 4.11.0, YAML config support, analytical circle-IoU metric, visualization utility, CLI skeleton, and CTest smoke tests.
-- **Step 3 (In Progress):** Scene-grouped `dev`/`test` split manifest, interactive 2-click labeling tool (`coin_washer_label_cli`), batch evaluation harness (`coin_washer_eval_cli`), and evaluation unit tests added; awaiting ground-truth labeling.
-- **Next:** Label the 13 images, then implement and evaluate the detection and classification pipeline.
+- **Step 3 (Complete):** Scene-grouped `dev`/`test` split manifest, 143 verified ground-truth annotations across all 13 images, interactive 2-click labeler (`coin_washer_label_cli`), batch evaluator (`coin_washer_eval_cli`), and evaluation unit tests.
+- **Next:** Design, implement, and benchmark the C++ detection and classification pipeline on the `dev` split, then evaluate once on the held-out `test` split.
